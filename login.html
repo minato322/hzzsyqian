@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>海舟智税云 - 登录</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+    }
+    .app-header {
+      background: #1976d2;
+      color: white;
+      padding: 16px 16px 12px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .app-container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .login-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .logo-container {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .logo {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+    .app-name {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1976d2;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #555;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .form-input:focus {
+      border-color: #1976d2;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #1976d2;
+      color: white;
+      text-align: center;
+      border-radius: 8px;
+      font-weight: 600;
+      margin: 12px 0;
+      text-decoration: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .btn:hover {
+      background-color: #1565c0;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #1976d2;
+      color: #1976d2;
+    }
+    .btn-outline:hover {
+      background: #f0f8ff;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 20px 0;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #eee;
+    }
+    .divider-text {
+      padding: 0 16px;
+      font-size: 14px;
+      color: #888;
+    }
+    .error-message {
+      background-color: #ffebee;
+      color: #c62828;
+      border: 1px solid #ffcdd2;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .success-message {
+      background-color: #e8f5e8;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .forgot-password {
+      text-align: right;
+      margin-bottom: 16px;
+    }
+    .forgot-password a {
+      font-size: 14px;
+      color: #1976d2;
+      text-decoration: none;
+    }
+    .register-link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+    .register-link a {
+      color: #1976d2;
+      text-decoration: none;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-header">登录</div>
+
+  <div class="app-container">
+    <div class="login-card">
+      <div class="logo-container">
+        <div class="logo">🌊</div>
+        <div class="app-name">海舟智税云</div>
+      </div>
+
+      <div class="error-message" id="errorMessage"></div>
+      <div class="success-message" id="successMessage"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label">邮箱</label>
+          <input type="email" class="form-input" id="email" placeholder="请输入邮箱" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <input type="password" class="form-input" id="password" placeholder="请输入密码" required>
+        </div>
+        <div class="forgot-password">
+          <a href="#">忘记密码？</a>
+        </div>
+        <button type="button" class="btn" id="loginBtn">登录</button>
+        <div class="divider">
+          <span class="divider-text">或</span>
+        </div>
+        <a href="register.html" class="btn btn-outline">注册新账号</a>
+      </form>
+
+      <div class="register-link">
+        还没有账号？ <a href="register.html">立即注册</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+    const errorMessage = document.getElementById('errorMessage');
+    const successMessage = document.getElementById('successMessage');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+
+    const API_BASE_URL = 'http://localhost:8080/api';
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.style.display = 'block';
+      successMessage.style.display = 'none';
+    }
+
+    function showSuccess(message) {
+      successMessage.textContent = message;
+      successMessage.style.display = 'block';
+      errorMessage.style.display = 'none';
+    }
+
+    function clearMessages() {
+      errorMessage.style.display = 'none';
+      successMessage.style.display = 'none';
+    }
+
+    async function login() {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value.trim();
+
+      if (!email || !password) {
+        showError('请填写邮箱和密码');
+        return;
+      }
+
+      clearMessages();
+      loginBtn.disabled = true;
+      loginBtn.textContent = '登录中...';
+
+      try {
+        // 模拟登录请求
+        // 实际项目中应该调用真实的登录API
+        const response = await fetch(`${API_BASE_URL}/v1/auth/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        if (!response.ok) {
+          throw new Error('登录失败，请检查邮箱和密码');
+        }
+
+        const result = await response.json();
+        console.log('登录响应:', result);
+
+        // 保存token和用户信息到本地存储
+        localStorage.setItem('token', result.data.token);
+        localStorage.setItem('user', JSON.stringify(result.data.user));
+
+        showSuccess('登录成功，正在跳转...');
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 1500);
+
+      } catch (error) {
+        console.error('登录失败:', error);
+        showError(error.message || '登录失败，请重试');
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = '登录';
+      }
+    }
+
+    loginBtn.addEventListener('click', login);
+
+    // 回车登录
+    passwordInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        login();
+      }
+    });
+
+    // 检查是否已登录
+    window.addEventListener('load', () => {
+      const token = localStorage.getItem('token');
+      if (token) {
+        window.location.href = 'index.html';
+      }
+    });
+  </script>
+</body>
+</html>

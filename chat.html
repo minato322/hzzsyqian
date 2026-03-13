@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>海舟智税云 - AI智能退税对话</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+    body {
+      background-color: #f0f0f0;
+      color: #333;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      background: #1976d2;
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      font-size: 17px;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .chat-header span {
+      margin-left: 10px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      background: #f0f0f0;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+      position: relative;
+      word-break: break-word;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+      white-space: pre-wrap;
+    }
+
+    .message.received {
+      align-self: flex-start;
+      background: white;
+      border-radius: 18px 18px 18px 4px;
+      color: #333;
+    }
+
+    .message.sent {
+      align-self: flex-end;
+      background: #1976d2;
+      color: white;
+      border-radius: 18px 18px 4px 18px;
+    }
+
+    .typing-indicator {
+      font-style: italic;
+      color: #666;
+    }
+
+    .error-message {
+      background-color: #ffebee !important;
+      color: #c62828 !important;
+      border: 1px solid #ffcdd2;
+    }
+
+    .login-prompt {
+      background-color: #fff8e1 !important;
+      color: #5d4037 !important;
+      border: 1px solid #ffd54f;
+      text-align: center;
+      padding: 15px;
+    }
+
+    .chat-input-area {
+      display: flex;
+      padding: 8px;
+      background: white;
+      border-top: 1px solid #ddd;
+      align-items: center;
+    }
+
+    .action-btn {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #1976d2;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      position: relative;
+    }
+
+    #messageInput {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    #messageInput:focus {
+      border-color: #1976d2;
+    }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      margin-left: 8px;
+      background: #1976d2;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .send-btn:hover {
+      background-color: #1565c0;
+    }
+
+    .send-btn:disabled {
+      background-color: #90caf9;
+      cursor: not-allowed;
+    }
+
+    .connection-status {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.2);
+    }
+
+    .status-connected {
+      background-color: #4caf50;
+    }
+
+    .status-disconnected {
+      background-color: #f44336;
+    }
+
+    .auth-status {
+      position: absolute;
+      top: 10px;
+      right: 120px;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.2);
+    }
+
+    .auth-authenticated {
+      background-color: #4caf50;
+    }
+
+    .auth-unauthenticated {
+      background-color: #ff9800;
+    }
+    
+    .login-link {
+      color: #1976d2;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-header">
+    <span>💬 海舟智税云 - AI智能退税对话</span>
+    <div class="auth-status" id="authStatus">检查登录状态...</div>
+    <div class="connection-status" id="connectionStatus">检查连接...</div>
+  </div>
+
+  <div class="chat-messages" id="chatMessages">
+    <div class="message received">正在检查登录状态，请稍候...</div>
+  </div>
+
+  <div class="chat-input-area">
+    <div class="input-wrapper">
+      <input type="text" id="messageInput" placeholder="输入您的问题..." autocomplete="off" disabled>
+    </div>
+    <button class="send-btn" id="sendBtn" disabled>➤</button>
+  </div>
+
+  <script>
+    const chatMessages = document.getElementById('chatMessages');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const connectionStatus = document.getElementById('connectionStatus');
+    const authStatus = document.getElementById('authStatus');
+
+    const API_BASE_URL = 'http://localhost:8080/api';
+
+    function debugLog(message, data = null) {
+      console.log(`[DEBUG] ${message}`, data || '');
+    }
+
+    function getAuthToken() {
+      return localStorage.getItem('token') || '';
+    }
+
+    function getUserInfo() {
+      const userStr = localStorage.getItem('user');
+      if (userStr) {
+        try {
+          return JSON.parse(userStr);
+        } catch (e) {
+          console.error('解析用户信息失败:', e);
+        }
+      }
+      return null;
+    }
+
+    async function checkLoginStatus() {
+      const token = getAuthToken();
+      const userInfo = getUserInfo();
+      
+      debugLog('检查登录状态', { hasToken: !!token, userInfo });
+      
+      if (!token || !userInfo) {
+        authStatus.textContent = '未登录';
+        authStatus.className = 'auth-status auth-unauthenticated';
+        
+        const loginMsg = document.createElement('div');
+        loginMsg.className = 'message received login-prompt';
+        loginMsg.innerHTML = `
+          <strong>⚠️ 您尚未登录</strong><br/>
+          <small>请先<span class="login-link" id="goToLogin">登录</span>以使用AI退税功能</small>
+        `;
+        chatMessages.innerHTML = '';
+        chatMessages.appendChild(loginMsg);
+        
+        document.getElementById('goToLogin').addEventListener('click', () => {
+          window.location.href = 'login.html';
+        });
+        
+        messageInput.disabled = true;
+        sendBtn.disabled = true;
+        messageInput.placeholder = '请先登录';
+        
+        return false;
+      }
+      
+      try {
+        debugLog('验证token', { token: token.substring(0, 10) + '...' });
+        
+        const response = await fetch(`${API_BASE_URL}/v1/auth/verify`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        debugLog('Token验证响应', { status: response.status, ok: response.ok });
+        
+        if (response.ok) {
+          authStatus.textContent = `已登录: ${userInfo.email || '用户'}`;
+          authStatus.className = 'auth-status auth-authenticated';
+          
+          chatMessages.innerHTML = '';
+          const welcomeMsg = document.createElement('div');
+          welcomeMsg.className = 'message received';
+          welcomeMsg.textContent = `您好${userInfo.name ? ' ' + userInfo.name : ''}！我是海舟智税云AI助手，请问有什么可以帮您？`;
+          chatMessages.appendChild(welcomeMsg);
+          
+          messageInput.disabled = false;
+          sendBtn.disabled = false;
+          messageInput.placeholder = '输入您的问题...';
+          messageInput.focus();
+          
+          return true;
+        } else {
+          debugLog('Token无效，清除本地存储');
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          return checkLoginStatus();
+        }
+      } catch (error) {
+        console.error('验证token失败:', error);
+        authStatus.textContent = '验证失败';
+        authStatus.className = 'auth-status auth-unauthenticated';
+        
+        const errorMsg = document.createElement('div');
+        errorMsg.className = 'message received error-message';
+        errorMsg.innerHTML = `
+          <strong>⚠️ 登录状态验证失败</strong><br/>
+          <small>错误: ${error.message}</small><br/>
+          <small>请<span class="login-link" id="retryLogin">重新登录</span></small>
+        `;
+        chatMessages.innerHTML = '';
+        chatMessages.appendChild(errorMsg);
+        
+        document.getElementById('retryLogin').addEventListener('click', () => {
+          window.location.href = 'login.html';
+        });
+        
+        return false;
+      }
+    }
+
+    async function checkBackendConnection() {
+      try {
+        debugLog('检查后端连接');
+        
+        const response = await fetch(`${API_BASE_URL}/v1/chat/message`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + getAuthToken()
+          },
+          body: JSON.stringify({ content: 'test' })
+        });
+        
+        debugLog('后端连接检查响应', { status: response.status, ok: response.ok });
+        
+        if (response.ok || response.status === 401) {
+          connectionStatus.textContent = '服务正常';
+          connectionStatus.className = 'connection-status status-connected';
+        } else {
+          connectionStatus.textContent = '服务错误';
+          connectionStatus.className = 'connection-status status-disconnected';
+        }
+      } catch (error) {
+        connectionStatus.textContent = '连接失败';
+        connectionStatus.className = 'connection-status status-disconnected';
+        console.error('后端连接检查失败:', error);
+      }
+    }
+
+    async function sendMessage() {
+      const text = messageInput.value.trim();
+      if (!text) return;
+
+      debugLog('发送消息', { text });
+
+      messageInput.disabled = true;
+      sendBtn.disabled = true;
+
+      const userMsg = document.createElement('div');
+      userMsg.className = 'message sent';
+      userMsg.textContent = text;
+      chatMessages.appendChild(userMsg);
+
+      messageInput.value = '';
+      scrollToBottom();
+
+      const typingIndicator = document.createElement('div');
+      typingIndicator.className = 'message received typing-indicator';
+      typingIndicator.id = 'typingIndicator';
+      typingIndicator.innerHTML = '💭 AI正在思考中...';
+      chatMessages.appendChild(typingIndicator);
+      scrollToBottom();
+
+      try {
+        debugLog('准备发送API请求', { 
+          url: `${API_BASE_URL}/v1/chat/message`,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + getAuthToken().substring(0, 10) + '...'
+          },
+          body: { content: text }
+        });
+
+        const response = await fetch(`${API_BASE_URL}/v1/chat/message`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + getAuthToken()
+          },
+          body: JSON.stringify({ content: text })
+        });
+
+        debugLog('API响应状态', { 
+          status: response.status, 
+          statusText: response.statusText,
+          ok: response.ok 
+        });
+
+        document.getElementById('typingIndicator')?.remove();
+
+        if (!response.ok) {
+          if (response.status === 401) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            checkLoginStatus();
+            throw new Error('登录已过期，请重新登录');
+          }
+          
+          let errorDetail = `HTTP错误! 状态码: ${response.status}`;
+          try {
+            const errorResponse = await response.text();
+            errorDetail += `, 响应: ${errorResponse}`;
+          } catch (e) {
+          }
+          throw new Error(errorDetail);
+        }
+
+        const result = await response.json();
+        debugLog('API响应数据', result);
+        
+        let replyText = '';
+        
+        if (result.data && result.data.messageContent) {
+          replyText = result.data.messageContent;
+        } else if (result.choices && result.choices[0] && result.choices[0].message) {
+          replyText = result.choices[0].message.content;
+        } else if (result.data && result.data.content) {
+          replyText = result.data.content;
+        } else if (result.data && result.data.reply) {
+          replyText = result.data.reply;
+        } else if (result.content) {
+          replyText = result.content;
+        } else if (result.success && result.data) {
+          replyText = result.data.content || result.data.reply || '收到您的消息';
+        } else {
+          replyText = '抱歉，暂时无法获取回复内容。';
+        }
+
+        const botMsg = document.createElement('div');
+        botMsg.className = 'message received';
+        botMsg.textContent = replyText;
+        chatMessages.appendChild(botMsg);
+        debugLog('AI回复已显示', replyText);
+
+      } catch (error) {
+        console.error('调用AI服务失败:', error);
+        
+        const errorMsg = document.createElement('div');
+        errorMsg.className = 'message received error-message';
+        errorMsg.innerHTML = `
+          <strong>⚠️ 消息发送失败</strong><br/>
+          <small>错误信息: ${error.message}</small>
+        `;
+        chatMessages.appendChild(errorMsg);
+        debugLog('错误已显示', error.message);
+      } finally {
+        const isLoggedIn = getAuthToken() && getUserInfo();
+        messageInput.disabled = !isLoggedIn;
+        sendBtn.disabled = !isLoggedIn;
+        if (isLoggedIn) {
+          messageInput.focus();
+        }
+        debugLog('输入状态已恢复', { isLoggedIn });
+      }
+      
+      scrollToBottom();
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    messageInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendMessage();
+    });
+
+    function scrollToBottom() {
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    window.addEventListener('load', async () => {
+      debugLog('页面加载完成');
+      await checkLoginStatus();
+      checkBackendConnection();
+    });
+  </script>
+</body>
+</html>

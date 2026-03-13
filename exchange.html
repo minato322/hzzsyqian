@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>海舟智税云 - 汇率转换</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+    }
+    .app-header {
+      background: #1976d2;
+      color: white;
+      padding: 16px 16px 12px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .app-container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #1976d2;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #555;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .form-input:focus {
+      border-color: #1976d2;
+    }
+    .form-select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .form-select:focus {
+      border-color: #1976d2;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #1976d2;
+      color: white;
+      text-align: center;
+      border-radius: 8px;
+      font-weight: 600;
+      margin: 12px 0;
+      text-decoration: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .btn:hover {
+      background-color: #1565c0;
+    }
+    .result-card {
+      background: #f0f8ff;
+      border: 1px solid #cce5ff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .result-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #1976d2;
+    }
+    .result-content {
+      background: white;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+      color: #333;
+    }
+    .swap-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: #1976d2;
+      cursor: pointer;
+      margin: 10px 0;
+      display: block;
+      text-align: center;
+    }
+    .currency-list {
+      margin-top: 16px;
+    }
+    .currency-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .currency-item:last-child {
+      border-bottom: none;
+    }
+    .currency-name {
+      font-weight: 500;
+    }
+    .currency-rate {
+      color: #1976d2;
+      font-weight: 600;
+    }
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      background: white;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+      height: 56px;
+    }
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #888;
+      text-decoration: none;
+      padding: 4px 0;
+    }
+    .tab-item.active {
+      color: #1976d2;
+    }
+    .tab-item i {
+      font-size: 20px;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-header">汇率转换</div>
+
+  <div class="app-container">
+    <div class="card">
+      <div class="card-title">货币转换</div>
+      <div class="form-group">
+        <label class="form-label">金额</label>
+        <input type="number" class="form-input" id="amount" placeholder="请输入金额" step="0.01" value="1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">从</label>
+        <select class="form-select" id="fromCurrency">
+          <option value="CNY">人民币 (CNY)</option>
+          <option value="USD">美元 (USD)</option>
+          <option value="EUR">欧元 (EUR)</option>
+          <option value="JPY">日元 (JPY)</option>
+          <option value="GBP">英镑 (GBP)</option>
+          <option value="AUD">澳元 (AUD)</option>
+          <option value="CAD">加元 (CAD)</option>
+        </select>
+      </div>
+      <button class="swap-btn" id="swapBtn">🔄</button>
+      <div class="form-group">
+        <label class="form-label">到</label>
+        <select class="form-select" id="toCurrency">
+          <option value="USD">美元 (USD)</option>
+          <option value="CNY">人民币 (CNY)</option>
+          <option value="EUR">欧元 (EUR)</option>
+          <option value="JPY">日元 (JPY)</option>
+          <option value="GBP">英镑 (GBP)</option>
+          <option value="AUD">澳元 (AUD)</option>
+          <option value="CAD">加元 (CAD)</option>
+        </select>
+      </div>
+      <button class="btn" id="convertBtn">转换</button>
+    </div>
+
+    <div id="resultContainer" style="display: none;">
+      <div class="result-card">
+        <div class="result-title">转换结果</div>
+        <div class="result-content" id="resultContent"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">常见汇率</div>
+      <div class="currency-list" id="currencyList">
+        <!-- 汇率数据将通过JavaScript动态生成 -->
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <a href="index.html" class="tab-item"><i>🏠</i>首页</a>
+    <a href="resources.html" class="tab-item"><i>📚</i>资源</a>
+    <a href="support.html" class="tab-item"><i>❓</i>支持</a>
+    <a href="user.html" class="tab-item"><i>👤</i>我的</a>
+  </div>
+
+  <script>
+    const amountInput = document.getElementById('amount');
+    const fromCurrency = document.getElementById('fromCurrency');
+    const toCurrency = document.getElementById('toCurrency');
+    const swapBtn = document.getElementById('swapBtn');
+    const convertBtn = document.getElementById('convertBtn');
+    const resultContainer = document.getElementById('resultContainer');
+    const resultContent = document.getElementById('resultContent');
+    const currencyList = document.getElementById('currencyList');
+
+    // 模拟汇率数据
+    const exchangeRates = {
+      CNY: {
+        USD: 0.138,
+        EUR: 0.126,
+        JPY: 20.25,
+        GBP: 0.108,
+        AUD: 0.207,
+        CAD: 0.187
+      },
+      USD: {
+        CNY: 7.25,
+        EUR: 0.91,
+        JPY: 146.75,
+        GBP: 0.78,
+        AUD: 1.50,
+        CAD: 1.35
+      },
+      EUR: {
+        CNY: 7.94,
+        USD: 1.10,
+        JPY: 161.25,
+        GBP: 0.86,
+        AUD: 1.65,
+        CAD: 1.48
+      },
+      JPY: {
+        CNY: 0.049,
+        USD: 0.0068,
+        EUR: 0.0062,
+        GBP: 0.0054,
+        AUD: 0.0102,
+        CAD: 0.0092
+      },
+      GBP: {
+        CNY: 9.26,
+        USD: 1.28,
+        EUR: 1.16,
+        JPY: 186.50,
+        AUD: 1.91,
+        CAD: 1.72
+      },
+      AUD: {
+        CNY: 4.83,
+        USD: 0.67,
+        EUR: 0.61,
+        JPY: 98.25,
+        GBP: 0.52,
+        CAD: 0.91
+      },
+      CAD: {
+        CNY: 5.35,
+        USD: 0.74,
+        EUR: 0.68,
+        JPY: 108.50,
+        GBP: 0.58,
+        AUD: 1.10
+      }
+    };
+
+    function swapCurrencies() {
+      const temp = fromCurrency.value;
+      fromCurrency.value = toCurrency.value;
+      toCurrency.value = temp;
+      convertCurrency();
+    }
+
+    function convertCurrency() {
+      const amount = parseFloat(amountInput.value) || 1;
+      const from = fromCurrency.value;
+      const to = toCurrency.value;
+
+      if (from === to) {
+        resultContent.textContent = `${amount.toFixed(2)} ${from} = ${amount.toFixed(2)} ${to}`;
+        resultContainer.style.display = 'block';
+        return;
+      }
+
+      const rate = exchangeRates[from][to];
+      const result = amount * rate;
+
+      resultContent.textContent = `${amount.toFixed(2)} ${from} = ${result.toFixed(2)} ${to}`;
+      resultContainer.style.display = 'block';
+    }
+
+    function updateCurrencyList() {
+      const baseCurrency = fromCurrency.value;
+      currencyList.innerHTML = '';
+
+      for (const [currency, rate] of Object.entries(exchangeRates[baseCurrency])) {
+        const item = document.createElement('div');
+        item.className = 'currency-item';
+        item.innerHTML = `
+          <span class="currency-name">${currency}</span>
+          <span class="currency-rate">1 ${baseCurrency} = ${rate.toFixed(4)} ${currency}</span>
+        `;
+        currencyList.appendChild(item);
+      }
+    }
+
+    swapBtn.addEventListener('click', swapCurrencies);
+    convertBtn.addEventListener('click', convertCurrency);
+    amountInput.addEventListener('input', convertCurrency);
+    fromCurrency.addEventListener('change', () => {
+      convertCurrency();
+      updateCurrencyList();
+    });
+    toCurrency.addEventListener('change', convertCurrency);
+
+    // 初始化
+    window.addEventListener('load', () => {
+      convertCurrency();
+      updateCurrencyList();
+    });
+  </script>
+</body>
+</html>

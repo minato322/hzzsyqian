@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>海舟智税云 - 数据输入</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+    }
+    .app-header {
+      background: #1976d2;
+      color: white;
+      padding: 16px 16px 12px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .app-container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #1976d2;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #555;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .form-input:focus {
+      border-color: #1976d2;
+    }
+    .form-textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.3s;
+      resize: vertical;
+      min-height: 120px;
+    }
+    .form-textarea:focus {
+      border-color: #1976d2;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #1976d2;
+      color: white;
+      text-align: center;
+      border-radius: 8px;
+      font-weight: 600;
+      margin: 12px 0;
+      text-decoration: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .btn:hover {
+      background-color: #1565c0;
+    }
+    .btn:disabled {
+      background-color: #90caf9;
+      cursor: not-allowed;
+    }
+    .result-card {
+      background: #f0f8ff;
+      border: 1px solid #cce5ff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .result-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #1976d2;
+    }
+    .result-content {
+      background: white;
+      border-radius: 8px;
+      padding: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .loading-indicator {
+      text-align: center;
+      padding: 20px;
+      color: #1976d2;
+    }
+    .error-message {
+      background-color: #ffebee;
+      color: #c62828;
+      border: 1px solid #ffcdd2;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 16px;
+    }
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      background: white;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+      height: 56px;
+    }
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #888;
+      text-decoration: none;
+      padding: 4px 0;
+    }
+    .tab-item.active {
+      color: #1976d2;
+    }
+    .tab-item i {
+      font-size: 20px;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-header">数据输入与分析</div>
+
+  <div class="app-container">
+    <div class="card">
+      <div class="card-title">输入退税相关数据</div>
+      <form id="taxForm">
+        <div class="form-group">
+          <label class="form-label">交易类型</label>
+          <select class="form-input" id="transactionType">
+            <option value="export">出口交易</option>
+            <option value="import">进口交易</option>
+            <option value="domestic">国内交易</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">交易金额</label>
+          <input type="number" class="form-input" id="amount" placeholder="请输入交易金额" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">交易货币</label>
+          <select class="form-input" id="currency">
+            <option value="USD">美元 (USD)</option>
+            <option value="EUR">欧元 (EUR)</option>
+            <option value="JPY">日元 (JPY)</option>
+            <option value="CNY">人民币 (CNY)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">交易日期</label>
+          <input type="date" class="form-input" id="transactionDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">商品类别</label>
+          <input type="text" class="form-input" id="productCategory" placeholder="请输入商品类别">
+        </div>
+        <div class="form-group">
+          <label class="form-label">详细说明</label>
+          <textarea class="form-textarea" id="description" placeholder="请输入详细说明，包括交易细节、相关凭证等"></textarea>
+        </div>
+        <button type="button" class="btn" id="submitBtn">提交分析</button>
+      </form>
+    </div>
+
+    <div id="resultContainer" style="display: none;">
+      <div class="result-card">
+        <div class="result-title">AI退税分析结果</div>
+        <div class="result-content" id="resultContent"></div>
+      </div>
+    </div>
+
+    <div id="loadingContainer" style="display: none;">
+      <div class="loading-indicator">
+        <div>AI正在分析您的数据，请稍候...</div>
+      </div>
+    </div>
+
+    <div id="errorContainer" style="display: none;">
+      <div class="error-message" id="errorContent"></div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <a href="index.html" class="tab-item"><i>🏠</i>首页</a>
+    <a href="resources.html" class="tab-item"><i>📚</i>资源</a>
+    <a href="support.html" class="tab-item"><i>❓</i>支持</a>
+    <a href="user.html" class="tab-item"><i>👤</i>我的</a>
+  </div>
+
+  <script>
+    const form = document.getElementById('taxForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const resultContainer = document.getElementById('resultContainer');
+    const resultContent = document.getElementById('resultContent');
+    const loadingContainer = document.getElementById('loadingContainer');
+    const errorContainer = document.getElementById('errorContainer');
+    const errorContent = document.getElementById('errorContent');
+
+    const API_BASE_URL = 'http://localhost:8080/api';
+
+    function getAuthToken() {
+      return localStorage.getItem('token') || '';
+    }
+
+    function getUserInfo() {
+      const userStr = localStorage.getItem('user');
+      if (userStr) {
+        try {
+          return JSON.parse(userStr);
+        } catch (e) {
+          console.error('解析用户信息失败:', e);
+        }
+      }
+      return null;
+    }
+
+    function showLoading() {
+      loadingContainer.style.display = 'block';
+      resultContainer.style.display = 'none';
+      errorContainer.style.display = 'none';
+    }
+
+    function showResult(data) {
+      loadingContainer.style.display = 'none';
+      errorContainer.style.display = 'none';
+      resultContent.textContent = data;
+      resultContainer.style.display = 'block';
+    }
+
+    function showError(message) {
+      loadingContainer.style.display = 'none';
+      resultContainer.style.display = 'none';
+      errorContent.textContent = message;
+      errorContainer.style.display = 'block';
+    }
+
+    async function submitForm() {
+      const token = getAuthToken();
+      const userInfo = getUserInfo();
+
+      if (!token || !userInfo) {
+        showError('请先登录后再提交数据');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 2000);
+        return;
+      }
+
+      const transactionType = document.getElementById('transactionType').value;
+      const amount = document.getElementById('amount').value;
+      const currency = document.getElementById('currency').value;
+      const transactionDate = document.getElementById('transactionDate').value;
+      const productCategory = document.getElementById('productCategory').value;
+      const description = document.getElementById('description').value;
+
+      if (!amount || !transactionDate || !productCategory) {
+        showError('请填写必要的交易信息');
+        return;
+      }
+
+      showLoading();
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/v1/tax/analyze`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            transactionType,
+            amount,
+            currency,
+            transactionDate,
+            productCategory,
+            description
+          })
+        });
+
+        if (!response.ok) {
+          if (response.status === 401) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            showError('登录已过期，请重新登录');
+            setTimeout(() => {
+              window.location.href = 'login.html';
+            }, 2000);
+            return;
+          }
+          throw new Error(`HTTP错误! 状态码: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log('API响应数据:', result);
+
+        if (result.data && result.data.analysis) {
+          showResult(result.data.analysis);
+        } else if (result.choices && result.choices[0] && result.choices[0].message) {
+          showResult(result.choices[0].message.content);
+        } else {
+          showResult('分析完成，但未获取到详细结果');
+        }
+      } catch (error) {
+        console.error('提交数据失败:', error);
+        showError(`提交失败: ${error.message}`);
+      }
+    }
+
+    submitBtn.addEventListener('click', submitForm);
+
+    // 页面加载时检查登录状态
+    window.addEventListener('load', () => {
+      const token = getAuthToken();
+      const userInfo = getUserInfo();
+      if (!token || !userInfo) {
+        showError('请先登录后再使用数据输入功能');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 2000);
+      }
+    });
+  </script>
+</body>
+</html>

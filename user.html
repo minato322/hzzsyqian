@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>海舟智税云 - 用户中心</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    }
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+    }
+    .app-header {
+      background: #1976d2;
+      color: white;
+      padding: 16px 16px 12px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .app-container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .user-info {
+      background: linear-gradient(135deg, #1976d2, #0d47a1);
+      color: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .user-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+    .user-name {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .user-email {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #1976d2;
+    }
+    .list-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .list-item:last-child {
+      border-bottom: none;
+    }
+    .list-item-left {
+      display: flex;
+      align-items: center;
+    }
+    .list-icon {
+      font-size: 20px;
+      margin-right: 12px;
+      color: #1976d2;
+    }
+    .list-text {
+      flex: 1;
+    }
+    .list-title {
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+    .list-desc {
+      font-size: 12px;
+      color: #888;
+    }
+    .list-arrow {
+      font-size: 16px;
+      color: #ccc;
+    }
+    .transaction-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .transaction-item:last-child {
+      border-bottom: none;
+    }
+    .transaction-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .transaction-type {
+      font-weight: 600;
+      color: #333;
+    }
+    .transaction-date {
+      font-size: 12px;
+      color: #888;
+    }
+    .transaction-amount {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1976d2;
+    }
+    .transaction-status {
+      font-size: 12px;
+      color: #4caf50;
+      margin-top: 4px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #1976d2;
+      color: white;
+      text-align: center;
+      border-radius: 8px;
+      font-weight: 600;
+      margin: 12px 0;
+      text-decoration: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    .btn:hover {
+      background-color: #1565c0;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #1976d2;
+      color: #1976d2;
+    }
+    .btn-outline:hover {
+      background: #f0f8ff;
+    }
+    .login-prompt {
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .login-prompt-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      color: #1976d2;
+    }
+    .login-prompt-text {
+      font-size: 16px;
+      margin-bottom: 24px;
+      color: #555;
+    }
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      background: white;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+      height: 56px;
+    }
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #888;
+      text-decoration: none;
+      padding: 4px 0;
+    }
+    .tab-item.active {
+      color: #1976d2;
+    }
+    .tab-item i {
+      font-size: 20px;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-header">用户中心</div>
+
+  <div class="app-container">
+    <div id="userInfoSection" style="display: none;">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">👤</div>
+        <div class="user-name" id="userName">用户名</div>
+        <div class="user-email" id="userEmail">user@example.com</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">交易数据</div>
+        <div class="transaction-list" id="transactionList">
+          <!-- 交易数据将通过JavaScript动态生成 -->
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">账户管理</div>
+        <div class="list-item">
+          <div class="list-item-left">
+            <div class="list-icon">🔐</div>
+            <div class="list-text">
+              <div class="list-title">修改密码</div>
+              <div class="list-desc">更新您的账户密码</div>
+            </div>
+          </div>
+          <div class="list-arrow">→</div>
+        </div>
+        <div class="list-item">
+          <div class="list-item-left">
+            <div class="list-icon">📞</div>
+            <div class="list-text">
+              <div class="list-title">绑定手机</div>
+              <div class="list-desc">绑定手机号码</div>
+            </div>
+          </div>
+          <div class="list-arrow">→</div>
+        </div>
+        <div class="list-item">
+          <div class="list-item-left">
+            <div class="list-icon">📧</div>
+            <div class="list-text">
+              <div class="list-title">绑定邮箱</div>
+              <div class="list-desc">绑定电子邮箱</div>
+            </div>
+          </div>
+          <div class="list-arrow">→</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">其他</div>
+        <div class="list-item">
+          <div class="list-item-left">
+            <div class="list-icon">📄</div>
+            <div class="list-text">
+              <div class="list-title">隐私政策</div>
+              <div class="list-desc">查看隐私政策</div>
+            </div>
+          </div>
+          <div class="list-arrow">→</div>
+        </div>
+        <div class="list-item">
+          <div class="list-item-left">
+            <div class="list-icon">📖</div>
+            <div class="list-text">
+              <div class="list-title">用户协议</div>
+              <div class="list-desc">查看用户协议</div>
+            </div>
+          </div>
+          <div class="list-arrow">→</div>
+        </div>
+        <div class="list-item">
+          <div class="list-item-left">
+            <div class="list-icon">ℹ️</div>
+            <div class="list-text">
+              <div class="list-title">关于我们</div>
+              <div class="list-desc">了解海舟智税云</div>
+            </div>
+          </div>
+          <div class="list-arrow">→</div>
+        </div>
+      </div>
+
+      <button class="btn btn-outline" id="logoutBtn">退出登录</button>
+    </div>
+
+    <div id="loginPromptSection">
+      <div class="login-prompt">
+        <div class="login-prompt-icon">🔐</div>
+        <div class="login-prompt-text">请登录后查看个人信息和交易数据</div>
+        <a href="login.html" class="btn">立即登录</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <a href="index.html" class="tab-item"><i>🏠</i>首页</a>
+    <a href="resources.html" class="tab-item"><i>📚</i>资源</a>
+    <a href="support.html" class="tab-item"><i>❓</i>支持</a>
+    <a href="user.html" class="tab-item active"><i>👤</i>我的</a>
+  </div>
+
+  <script>
+    const userInfoSection = document.getElementById('userInfoSection');
+    const loginPromptSection = document.getElementById('loginPromptSection');
+    const userAvatar = document.getElementById('userAvatar');
+    const userName = document.getElementById('userName');
+    const userEmail = document.getElementById('userEmail');
+    const transactionList = document.getElementById('transactionList');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    // 模拟交易数据
+    const transactions = [
+      {
+        id: 1,
+        type: "出口退税",
+        amount: "¥12,500.00",
+        date: "2024-03-10",
+        status: "已完成"
+      },
+      {
+        id: 2,
+        type: "进口关税",
+        amount: "¥3,200.00",
+        date: "2024-03-05",
+        status: "已完成"
+      },
+      {
+        id: 3,
+        type: "出口退税",
+        amount: "¥8,750.00",
+        date: "2024-02-28",
+        status: "处理中"
+      }
+    ];
+
+    function getUserInfo() {
+      const userStr = localStorage.getItem('user');
+      if (userStr) {
+        try {
+          return JSON.parse(userStr);
+        } catch (e) {
+          console.error('解析用户信息失败:', e);
+        }
+      }
+      return null;
+    }
+
+    function renderTransactions() {
+      transactionList.innerHTML = '';
+
+      if (transactions.length === 0) {
+        transactionList.innerHTML = '<div style="text-align: center; padding: 20px; color: #888;">暂无交易记录</div>';
+        return;
+      }
+
+      transactions.forEach(transaction => {
+        const item = document.createElement('div');
+        item.className = 'transaction-item';
+        item.innerHTML = `
+          <div class="transaction-header">
+            <div class="transaction-type">${transaction.type}</div>
+            <div class="transaction-date">${transaction.date}</div>
+          </div>
+          <div class="transaction-amount">${transaction.amount}</div>
+          <div class="transaction-status">${transaction.status}</div>
+        `;
+        transactionList.appendChild(item);
+      });
+    }
+
+    function checkLoginStatus() {
+      const userInfo = getUserInfo();
+      if (userInfo) {
+        userInfoSection.style.display = 'block';
+        loginPromptSection.style.display = 'none';
+        
+        userName.textContent = userInfo.name || '用户';
+        userEmail.textContent = userInfo.email || 'user@example.com';
+        
+        // 生成用户头像（使用用户名首字母）
+        const initial = (userInfo.name || '用')[0].toUpperCase();
+        userAvatar.textContent = initial;
+        
+        renderTransactions();
+      } else {
+        userInfoSection.style.display = 'none';
+        loginPromptSection.style.display = 'block';
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      checkLoginStatus();
+    }
+
+    logoutBtn.addEventListener('click', logout);
+
+    // 初始化
+    window.addEventListener('load', () => {
+      checkLoginStatus();
+    });
+  </script>
+</body>
+</html>
